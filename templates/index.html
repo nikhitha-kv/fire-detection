@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EOS — Enterprise AI Operating System | Shell plc</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --r: #DD1D21;
+      --g: #00C851;
+      --y: #FFCC00;
+      --b: #3B82F6;
+      --gy: #888780;
+      --bg: #F9FAFB;
+      --bg2: #FFFFFF;
+      --bg3: #F3F4F6;
+      --border: #E5E7EB;
+      --text: #111827;
+      --muted: #6B7280;
+      --accent: #3B8BD4;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      overflow: hidden
+    }
+
+    .mono {
+      font-family: 'Space Mono', monospace
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      height: 50px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02)
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .logo-hex {
+      width: 28px;
+      height: 28px;
+      background: var(--y);
+      clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4)
+    }
+
+    .logo-text {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      font-family: 'Space Mono', monospace;
+      color: var(--text)
+    }
+
+    .logo-sub {
+      font-size: 9.5px;
+      color: var(--muted);
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 600
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    .site-badge {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: #1E293B;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02)
+    }
+
+    .status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text)
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--g);
+      animation: glow-dot 2s ease-in-out infinite
+    }
+
+    @keyframes glow-dot {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.4)
+      }
+
+      50% {
+        box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.15)
+      }
+    }
+
+    .sys-time {
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border)
+    }
+
+    /* LAYOUT */
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr 340px;
+      height: calc(100vh - 50px)
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+      box-shadow: 1px 0 3px rgba(0, 0, 0, 0.01)
+    }
+
+    .nav-logo-area {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .nav-section {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 16px 16px 6px
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all .15s
+    }
+
+    .nav-item:hover {
+      background: var(--bg);
+      color: var(--text)
+    }
+
+    .nav-item.active {
+      background: rgba(37, 99, 235, .06);
+      border-left-color: var(--b);
+      color: #1D4ED8;
+      font-weight: 600
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--r);
+      color: #fff;
+      border-radius: 10px;
+      font-size: 9px;
+      padding: 2px 6px;
+      font-weight: 700
+    }
+
+    .nav-badge.warn {
+      background: var(--y);
+      color: #fff
+    }
+
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: inherit
+    }
+
+    .sidebar-foot {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+      background: var(--bg3)
+    }
+
+    /* MAIN */
+    .main {
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--bg)
+    }
+
+    .sec-hdr {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .sec-hdr::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border)
+    }
+
+    /* CAMERA GRID */
+    .cam-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px
+    }
+
+    .cam-tile {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16/9;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04)
+    }
+
+    .cam-feed {
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    .cam-label {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(255, 255, 255, .95);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: .02em;
+      color: var(--text);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+
+    .cam-rec {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, .95);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+
+    .rec-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--r);
+      animation: pulse-r 1.4s ease-in-out infinite
+    }
+
+    @keyframes pulse-r {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .4
+      }
+    }
+
+    .cam-alert {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 6px 12px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+
+    .cam-alert.fire {
+      background: rgba(220, 38, 38, .9);
+      color: #fff
+    }
+
+    .cam-alert.ppe {
+      background: rgba(217, 119, 6, .9);
+      color: #fff
+    }
+
+    .cam-alert.ok {
+      background: rgba(5, 150, 105, .9);
+      color: #fff
+    }
+
+    .cam-alert.zone {
+      background: rgba(37, 99, 235, .9);
+      color: #fff
+    }
+
+    /* METRICS */
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px
+    }
+
+    .mc {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03)
+    }
+
+    .mc-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px
+    }
+
+    .mc-val {
+      font-size: 26px;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+      line-height: 1
+    }
+
+    .mc-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 500
+    }
+
+    .mc.danger .mc-val {
+      color: var(--r)
+    }
+
+    .mc.warn .mc-val {
+      color: var(--y)
+    }
+
+    .mc.good .mc-val {
+      color: var(--g)
+    }
+
+    .mc.info .mc-val {
+      color: var(--b)
+    }
+
+    /* EVENT LOG STATIC (Bottom area reduced since we moved table to copilot) */
+    .event-log {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03)
+    }
+
+    .log-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted)
+    }
+
+    /* TABLE IN RICHT PANEL */
+    table.evt-tbl {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table.evt-tbl th,
+    table.evt-tbl td {
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    table.evt-tbl th {
+      background: var(--bg3);
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: .05em;
+      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+      text-transform: uppercase;
+      font-size: 9.5px;
+    }
+
+    table.evt-tbl td {
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    table.evt-tbl tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.evt-tbl tr:hover td {
+      background: var(--bg3);
+    }
+
+    .sev-badge {
+      padding: 3px 6px;
+      border-radius: 4px;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .sev-crit {
+      background: rgba(220, 38, 38, .1);
+      color: #B91C1C;
+      border: 1px solid rgba(220, 38, 38, .2)
+    }
+
+    .sev-high {
+      background: rgba(217, 119, 6, .1);
+      color: #B45309;
+      border: 1px solid rgba(217, 119, 6, .2)
+    }
+
+    .sev-med {
+      background: rgba(37, 99, 235, .1);
+      color: #1D4ED8;
+      border: 1px solid rgba(37, 99, 235, .2)
+    }
+
+    .sev-low {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border)
+    }
+
+    /* RIGHT PANEL */
+    .rpanel {
+      background: var(--bg2);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      z-index: 9;
+      box-shadow: -1px 0 3px rgba(0, 0, 0, 0.01)
+    }
+
+    .rpanel-tabs {
+      display: flex;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .rtab {
+      flex: 1;
+      padding: 14px 0;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: inherit
+    }
+
+    .rtab:hover {
+      color: var(--text);
+      background: var(--bg)
+    }
+
+    .rtab.active {
+      color: #1D4ED8;
+      border-bottom-color: var(--b);
+      background: var(--bg2)
+    }
+
+    .rpanel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px
+    }
+
+    /* COPILOT */
+    .cop-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .cop-av {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #fff;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+      flex-shrink: 0;
+      border: 2px solid #fff
+    }
+
+    .cop-name {
+      font-size: 15px;
+      font-weight: 700
+    }
+
+    .cop-status {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--g);
+      margin-top: 2px
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <!-- ... existing static parts ... -->
+    <div class="logo">
+      <div class="logo-hex"></div>
+      <div>
+        <div class="logo-text">EOS</div>
+        <div class="logo-sub">Enterprise AI Operating System</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="site-badge">Pernis Refinery · Rotterdam, NL</div>
+      <div class="status-wrap">
+        <div class="status-dot"></div> All systems nominal
+      </div>
+      <div class="sys-time" id="clock">—</div>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="nav-section">Monitoring</div>
+      <div class="nav-item active">
+        <!-- SVG icons... -->
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <rect x="1" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5" />
+          <rect x="9" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5" />
+          <rect x="1" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5" />
+          <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        Command Center <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" />
+          <path d="M8 4v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        Live Camera Feeds
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M2 12L6 7l3 3 3-5 3 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        Plant Intelligence
+      </div>
+
+      <div class="nav-section">Safety Modules</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2l5 2v5c0 3-5 5-5 5S3 12 3 9V4l5-2z" stroke="currentColor" stroke-width="1.5"
+            stroke-linejoin="round" />
+        </svg>
+        PPE Compliance
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2v4M8 10v4M2 8h4M10 8h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        Restricted Zones <span class="nav-badge warn">1</span>
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M3 13L8 3l5 10H3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M8 8v2M8 11.5v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        Hazard Detection
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M2 10c2-4 4-5 6-3s4-1 6-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+            fill="none" />
+        </svg>
+        Anomaly Engine
+      </div>
+
+      <div class="nav-section">Integration</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.5" />
+          <path d="M2 13c0-2.5 2.7-4 6-4s6 1.5 6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        AI Copilot
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="3" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M5 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        Event Logs
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none">
+          <rect x="1" y="5" width="14" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M5 5V3.5A1.5 1.5 0 0 1 6.5 2h3A1.5 1.5 0 0 1 11 3.5V5" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        API / SCADA
+      </div>
+
+      <div class="sidebar-foot">
+        <div style="font-size:9.5px;font-weight:600;color:var(--text);margin-bottom:4px">EOS CV Safety Intelligence v2.1
+        </div>
+        <div style="font-size:10px;color:var(--muted);font-weight:500;">YOLOv8n · 4 feeds · GPU active</div>
+        <div style="font-size:10px;color:#1D4ED8;margin-top:4px;font-weight:600;">Shell plc · Europe Downstream</div>
+      </div>
+    </aside>
+
+    <!-- MAIN PANEL -->
+    <main class="main">
+
+      <div class="sec-hdr">Live camera feeds — 4 active streams</div>
+
+      <div class="cam-grid">
+        <!-- CAM 1: FIRE -->
+        <div class="cam-tile">
+          <img class="cam-feed" src="/video_feed/CAM_01"
+            style="object-fit: cover; width:100%; height:100%; display:block;"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <!-- FALLBACK MOCK SVG -->
+          <svg class="cam-feed" style="display:none;" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#E2E8F0" />
+            <rect x="0" y="130" width="320" height="50" fill="#CBD5E1" />
+            <rect x="40" y="55" width="28" height="85" fill="#94A3B8" rx="2" />
+            <rect x="120" y="40" width="18" height="100" fill="#64748B" rx="2" />
+            <rect x="180" y="65" width="44" height="73" fill="#94A3B8" rx="2" />
+            <rect x="260" y="50" width="24" height="88" fill="#64748B" rx="2" />
+            <rect x="25" y="105" width="270" height="7" fill="#475569" rx="2" />
+            <rect x="58" y="98" width="6" height="34" fill="#334155" />
+            <rect x="155" y="98" width="6" height="34" fill="#334155" />
+            <rect x="228" y="98" width="6" height="34" fill="#334155" />
+            <ellipse cx="160" cy="115" rx="24" ry="15" fill="#DC2626" opacity=".5" />
+            <polygon points="146,115 154,82 161,104 169,79 178,115" fill="#EA580C" opacity=".95" />
+            <polygon points="150,115 157,88 163,106 170,84 176,115" fill="#F59E0B" opacity=".9" />
+            <polygon points="153,115 160,95 166,107 171,89 175,115" fill="#FCD34D" opacity=".8" />
+            <ellipse cx="153" cy="72" rx="13" ry="9" fill="#000" opacity=".15" />
+            <ellipse cx="163" cy="60" rx="17" ry="11" fill="#000" opacity=".1" />
+            <ellipse cx="149" cy="50" rx="15" ry="9" fill="#000" opacity=".05" />
+          </svg>
+          <div class="cam-label mono">CAM-01 / ZONE-A</div>
+          <div class="cam-rec">
+            <div class="rec-dot"></div>REC
+          </div>
+        </div>
+
+        <!-- CAM 2: PPE -->
+        <div class="cam-tile" style="background:#090a0e">
+          <svg class="cam-feed" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0c0d16" />
+            <rect x="0" y="142" width="320" height="38" fill="#131420" />
+            <rect x="30" y="75" width="120" height="12" fill="#1a1c28" rx="1" />
+            <rect x="160" y="65" width="130" height="12" fill="#1a1c28" rx="1" />
+            <circle cx="82" cy="58" r="13" fill="#38304a" />
+            <rect x="69" y="71" width="26" height="52" fill="#324060" rx="4" />
+            <rect x="67" y="78" width="10" height="32" fill="#324060" rx="2" />
+            <rect x="87" y="78" width="10" height="32" fill="#324060" rx="2" />
+            <rect x="71" y="123" width="11" height="28" fill="#282e48" rx="2" />
+            <rect x="84" y="123" width="11" height="28" fill="#282e48" rx="2" />
+            <circle cx="82" cy="55" r="9" fill="#b06040" opacity=".45" />
+            <circle cx="205" cy="50" r="13" fill="#38304a" />
+            <rect x="192" y="63" width="26" height="52" fill="#324060" rx="4" />
+            <rect x="190" y="70" width="10" height="32" fill="#324060" rx="2" />
+            <rect x="208" y="70" width="10" height="32" fill="#324060" rx="2" />
+            <rect x="193" y="115" width="11" height="28" fill="#282e48" rx="2" />
+            <rect x="206" y="115" width="11" height="28" fill="#282e48" rx="2" />
+            <rect x="194" y="37" width="20" height="10" rx="5" fill="#FFD040" />
+            <rect x="193" y="44" width="22" height="7" fill="#E04010" rx="2" opacity=".9" />
+          </svg>
+
+          <div class="bbox ppe" style="left:13%;top:12%;width:24%;height:76%">
+            <div class="bbox-lbl">NO HELMET 0.87</div>
+          </div>
+          <div class="bbox ok" style="left:53%;top:8%;width:24%;height:76%">
+            <div class="bbox-lbl">PPE OK 0.93</div>
+          </div>
+          <div class="cam-label mono">CAM-07 / ZONE-B</div>
+          <div class="cam-rec">
+            <div class="rec-dot"></div>REC
+          </div>
+          <div class="cam-alert ppe">⚠ PPE VIOLATION — Worker without helmet · Zone B · Conf: 87%</div>
+        </div>
+
+        <!-- CAM 3: INTRUSION -->
+        <div class="cam-tile" style="background:#08090e">
+          <svg class="cam-feed" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0b0c16" />
+            <rect x="0" y="138" width="320" height="42" fill="#121320" />
+            <rect x="18" y="18" width="244" height="136" rx="4" fill="none" stroke="#E24B4A" stroke-width="1.5"
+              stroke-dasharray="7,4" opacity=".75" />
+            <text x="28" y="36" fill="#E24B4A" font-size="9" opacity=".9" font-family="Space Mono,monospace">RESTRICTED
+              — HIGH RISK</text>
+            <circle cx="80" cy="98" r="32" fill="#181a2a" stroke="#222438" stroke-width="1" />
+            <text x="80" y="102" fill="#3a3e58" font-size="8" text-anchor="middle" font-family="monospace">CHEM
+              STORE</text>
+            <circle cx="200" cy="92" r="26" fill="#181a2a" stroke="#222438" stroke-width="1" />
+            <text x="200" y="96" fill="#3a3e58" font-size="8" text-anchor="middle"
+              font-family="monospace">CHEMICAL</text>
+            <circle cx="153" cy="72" r="12" fill="#38304a" />
+            <rect x="142" y="84" width="22" height="44" fill="#324060" rx="3" />
+            <rect x="140" y="90" width="10" height="28" fill="#2e3858" rx="2" />
+            <rect x="154" y="90" width="10" height="28" fill="#2e3858" rx="2" />
+          </svg>
+          <div class="bbox zone" style="left:40%;top:14%;width:22%;height:72%">
+            <div class="bbox-lbl">INTRUSION 0.88</div>
+          </div>
+          <div class="cam-label mono">CAM-11 / ZONE-C</div>
+          <div class="cam-rec">
+            <div class="rec-dot"></div>REC
+          </div>
+          <div class="cam-alert zone">🚨 INTRUSION — Restricted Chemical Zone · Conf: 88%</div>
+        </div>
+
+        <!-- CAM 4: ALL CLEAR -->
+        <div class="cam-tile" style="background:#080a0e">
+          <svg class="cam-feed" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="180" fill="#0a0c14" />
+            <rect x="0" y="140" width="320" height="40" fill="#121420" />
+            <rect x="20" y="78" width="78" height="80" fill="#161820" rx="3" />
+            <rect x="120" y="58" width="100" height="100" fill="#161820" rx="3" />
+            <rect x="242" y="72" width="60" height="86" fill="#161820" rx="3" />
+            <rect x="0" y="110" width="320" height="9" fill="#1a1c2a" rx="2" />
+            <circle cx="58" cy="66" r="11" fill="#38304a" />
+            <rect x="47" y="77" width="22" height="40" fill="#2a4060" rx="3" />
+            <rect x="48" y="56" width="18" height="9" rx="4.5" fill="#FFD040" />
+            <rect x="47" y="63" width="22" height="7" fill="#E04010" rx="2" opacity=".85" />
+            <circle cx="170" cy="55" r="11" fill="#38304a" />
+            <rect x="159" y="66" width="22" height="40" fill="#2a4060" rx="3" />
+            <rect x="161" y="45" width="18" height="9" rx="4.5" fill="#FFD040" />
+            <rect x="159" y="52" width="22" height="7" fill="#E04010" rx="2" opacity=".85" />
+          </svg>
+          <div class="bbox ok" style="left:12%;top:16%;width:22%;height:72%">
+            <div class="bbox-lbl">PPE OK 0.95</div>
+          </div>
+          <div class="bbox ok" style="left:45%;top:10%;width:22%;height:72%">
+            <div class="bbox-lbl">PPE OK 0.97</div>
+          </div>
+          <div class="cam-label mono">CAM-02 / ZONE-D</div>
+          <div class="cam-rec">
+            <div class="rec-dot"></div>REC
+          </div>
+          <div class="cam-alert ok">✓ ALL CLEAR — 2 workers · Full PPE compliant · No hazards</div>
+        </div>
+      </div>
+
+      <!-- METRICS -->
+      <div class="metric-row">
+        <div class="mc good">
+          <div class="mc-label">Compliance Rate</div>
+          <div class="mc-val" id="m-compliance">100%</div>
+          <div class="mc-sub">System-wide Average</div>
+        </div>
+        <div class="mc warn">
+          <div class="mc-label">Violations / Shift</div>
+          <div class="mc-val" id="m-ppe">0</div>
+          <div class="mc-sub">Monitored Personnel</div>
+        </div>
+        <div class="mc danger">
+          <div class="mc-label">Fire Incidents / Day</div>
+          <div class="mc-val" id="m-fire">0</div>
+          <div class="mc-sub">Critical hazard events</div>
+        </div>
+        <div class="mc info">
+          <div class="mc-label">High-Risk Zones</div>
+          <div class="mc-val" id="m-zones">Zone A</div>
+          <div class="mc-sub">Active Priority</div>
+        </div>
+      </div>
+
+      <!-- EVENT LOG (Reduced logic footer) -->
+      <div class="event-log" style="margin-top:auto;">
+        <div class="log-hdr">
+          <span>System Status feed</span>
+        </div>
+        <div style="padding: 16px; font-size: 11.5px; color: var(--muted);">All systems nominal. AI telemetry shifted to
+          Copilot view.</div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="rpanel">
+      <div class="rpanel-tabs">
+        <button class="rtab active" onclick="showTab('copilot',this)">AI Copilot</button>
+        <button class="rtab" onclick="showTab('analytics',this)">Analytics</button>
+        <button class="rtab" onclick="showTab('zones',this)">Zones</button>
+      </div>
+      <div class="rpanel-body" id="rpanel-body">
+
+        <!-- COPILOT -->
+        <div id="tab-copilot">
+          <div class="cop-head">
+            <div class="cop-av">AI</div>
+            <div>
+              <div class="cop-name">EOS Copilot</div>
+              <div class="cop-status">● Real-time Detection Telemetry</div>
+            </div>
+          </div>
+
+          <!-- MOVED TABLE IN COPILOT -->
+          <table class="evt-tbl" style="margin-top: 10px;">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Node</th>
+                <th>Event</th>
+                <th>Severity</th>
+                <th>Conf</th>
+              </tr>
+            </thead>
+            <tbody id="alerts-body">
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--muted); padding: 16px;">Awaiting intelligence
+                  telemetry...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ANALYTICS -->
+        <div id="tab-analytics" style="display:none">
+          <div
+            style="font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px">
+            Incidents — last 60 minutes</div>
+          <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:20px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px">
+              <span style="width:86px;color:var(--text);font-weight:600;">Fire / Smoke</span>
+              <div style="flex:1;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden">
+                <div style="width:60%;height:100%;background:var(--r);border-radius:3px"></div>
+              </div>
+              <span style="font-family:monospace;width:20px;text-align:right;color:var(--r);font-weight:700;">3</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px">
+              <span style="width:86px;color:var(--text);font-weight:600;">PPE Violation</span>
+              <div style="flex:1;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden">
+                <div style="width:40%;height:100%;background:var(--y);border-radius:3px"></div>
+              </div>
+              <span style="font-family:monospace;width:20px;text-align:right;color:#D97706;font-weight:700;">2</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px">
+              <span style="width:86px;color:var(--text);font-weight:600;">Zone Intrusion</span>
+              <div style="flex:1;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden">
+                <div style="width:20%;height:100%;background:var(--b);border-radius:3px"></div>
+              </div>
+              <span style="font-family:monospace;width:20px;text-align:right;color:var(--b);font-weight:700;">1</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px">
+              <span style="width:86px;color:var(--text);font-weight:600;">Hazard / Spill</span>
+              <div style="flex:1;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden">
+                <div style="width:20%;height:100%;background:#D97706;border-radius:3px"></div>
+              </div>
+              <span style="font-family:monospace;width:20px;text-align:right;color:#D97706;font-weight:700;">1</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px">
+              <span style="width:86px;color:var(--text);font-weight:600;">Anomaly</span>
+              <div style="flex:1;height:6px;background:rgba(0,0,0,.06);border-radius:3px;overflow:hidden">
+                <div style="width:20%;height:100%;background:var(--gy);border-radius:3px"></div>
+              </div>
+              <span style="font-family:monospace;width:20px;text-align:right;color:var(--gy);font-weight:700;">1</span>
+            </div>
+          </div>
+
+          <div
+            style="font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">
+            High-risk zone ranking</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div
+              style="background:var(--bg2);border:1px solid rgba(221,29,33,.2);border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px">
+              <span style="font-weight:600;">Zone A — Pump Room</span><span
+                style="color:var(--r);font-weight:700;font-family:monospace">4 events</span>
+            </div>
+            <div
+              style="background:var(--bg2);border:1px solid rgba(217,119,6,.2);border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px">
+              <span style="font-weight:600;">Zone C — Chemical Store</span><span
+                style="color:#D97706;font-weight:700;font-family:monospace">2 events</span>
+            </div>
+            <div
+              style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:11px">
+              <span style="font-weight:600;color:var(--muted);">Zone B — Pipeline</span><span
+                style="color:var(--muted);font-weight:700;font-family:monospace">1 event</span>
+            </div>
+          </div>
+
+          <div
+            style="margin-top:20px;padding:14px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--muted);margin-bottom:8px">
+              Session metrics</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div>
+                <div style="font-size:9px;color:var(--muted)">Total frames</div>
+                <div style="font-size:15px;font-weight:700;font-family:monospace;color:var(--text)">84,240</div>
+              </div>
+              <div>
+                <div style="font-size:9px;color:var(--muted)">Avg FPS</div>
+                <div style="font-size:15px;font-weight:700;font-family:monospace;color:var(--text)">27.4</div>
+              </div>
+              <div>
+                <div style="font-size:9px;color:var(--muted)">Alerts fired</div>
+                <div style="font-size:15px;font-weight:700;font-family:monospace;color:var(--r)">7</div>
+              </div>
+              <div>
+                <div style="font-size:9px;color:var(--muted)">PPE avg</div>
+                <div style="font-size:15px;font-weight:700;font-family:monospace;color:#D97706">74%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ZONES -->
+        <div id="tab-zones" style="display:none">
+          <div
+            style="font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px">
+            Restricted zone status</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div
+              style="background:rgba(221,29,33,.04);border:1px solid rgba(221,29,33,.2);border-radius:8px;padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:700;color:var(--r)">🚨 Zone A — Pump Room</span>
+                <span
+                  style="font-size:9px;background:rgba(221,29,33,.15);color:var(--r);padding:2px 8px;border-radius:4px;font-weight:700">CRITICAL</span>
+              </div>
+              <div style="font-size:11px;font-weight:500;color:var(--text)">Active fire event · Evacuation in progress
+              </div>
+              <div style="font-size:10.5px;color:var(--muted);margin-top:4px">SCADA lockout: Lines 4–7</div>
+            </div>
+            <div
+              style="background:rgba(59,130,246,.04);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:700;color:var(--b)">⚠ Zone C — Chemical Store</span>
+                <span
+                  style="font-size:9px;background:rgba(59,130,246,.15);color:var(--b);padding:2px 8px;border-radius:4px;font-weight:700">HIGH</span>
+              </div>
+              <div style="font-size:11px;font-weight:500;color:var(--text)">Intrusion detected · Security dispatched
+              </div>
+              <div style="font-size:10.5px;color:var(--muted);margin-top:4px">Access log: 1 unauth. entry at 14:31</div>
+            </div>
+            <div
+              style="background:rgba(0,200,81,.04);border:1px solid rgba(0,200,81,.2);border-radius:8px;padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:700;color:var(--g)">✓ Zone B — Pipeline</span>
+                <span
+                  style="font-size:9px;background:rgba(0,200,81,.1);color:var(--g);padding:2px 8px;border-radius:4px;font-weight:700">CLEAR</span>
+              </div>
+              <div style="font-size:11px;font-weight:500;color:var(--text)">2 workers · PPE compliance 74% — below
+                target</div>
+            </div>
+            <div
+              style="background:rgba(0,200,81,.04);border:1px solid rgba(0,200,81,.2);border-radius:8px;padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:700;color:var(--g)">✓ Zone D — Storage</span>
+                <span
+                  style="font-size:9px;background:rgba(0,200,81,.1);color:var(--g);padding:2px 8px;border-radius:4px;font-weight:700">CLEAR</span>
+              </div>
+              <div style="font-size:11px;font-weight:500;color:var(--text)">2 workers · 100% PPE compliant · No hazards
+              </div>
+            </div>
+            <div
+              style="background:rgba(0,200,81,.04);border:1px solid rgba(0,200,81,.2);border-radius:8px;padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:700;color:var(--g)">✓ Zone E — Flare Stack</span>
+                <span
+                  style="font-size:9px;background:rgba(0,200,81,.1);color:var(--g);padding:2px 8px;border-radius:4px;font-weight:700">CLEAR</span>
+              </div>
+              <div style="font-size:11px;font-weight:500;color:var(--text)">Perimeter clear · No personnel detected
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function tick() {
+      const el = document.getElementById('clock');
+      if (el) el.textContent = new Date().toUTCString().slice(17, 25) + ' UTC';
+    }
+    tick(); setInterval(tick, 1000);
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      ['copilot', 'analytics', 'zones'].forEach(id => {
+        const el = document.getElementById('tab-' + id);
+        if (el) el.style.display = id === name ? '' : 'none';
+      });
+    }
+
+    // LIVE DATA INTEGRATION SCRIPT
+    async function fetchState() {
+      try {
+        const statsResponse = await fetch('/api/stats');
+        const stats = await statsResponse.json();
+
+        const elCompliance = document.getElementById('m-compliance');
+        if (elCompliance) elCompliance.innerText = (stats.compliance_rate_pct || 100) + "%";
+
+        const elPpe = document.getElementById('m-ppe');
+        if (elPpe) elPpe.innerText = stats.ppe_violations || 0;
+
+        const elFire = document.getElementById('m-fire');
+        if (elFire) elFire.innerText = stats.fire_hazards || 0;
+
+        const alertsResponse = await fetch('/api/alerts');
+        const alerts = await alertsResponse.json();
+
+        const tbody = document.getElementById('alerts-body');
+        if (alerts.length > 0 && tbody) {
+          tbody.innerHTML = '';
+
+          alerts.slice(0, 10).forEach(alert => {
+            let severityClass = 'sev-low';
+            if (alert.severity === 'CRITICAL') severityClass = 'sev-crit';
+            else if (alert.severity === 'HIGH') severityClass = 'sev-high';
+            else if (alert.severity === 'MEDIUM') severityClass = 'sev-med';
+
+            // Display the financial payload impact if it comes from the Fire Detector
+            let eventText = alert.type;
+            if (alert.impact && alert.impact !== '$0') {
+              eventText += `<br><span style="font-size: 8.5px; color: var(--muted); font-family: 'Space Mono', monospace;">Risk: ${alert.impact}</span>`;
+            }
+
+            const row = `<tr>
+                  <td style="color: var(--muted); font-family: 'Space Mono', monospace;">${alert.timestamp || new Date().toISOString().slice(11, 19)}</td>
+                  <td style="font-family: 'Space Mono', monospace; font-weight: 600; color: var(--accent);">${alert.camera_id}</td>
+                  <td style="font-weight: 600;">${eventText}</td>
+                  <td><span class="sev-badge ${severityClass}">${alert.severity}</span></td>
+                  <td style="font-weight: 600; font-family: 'Space Mono', monospace;">${Math.round((alert.confidence || 0) * 100)}%</td>
+                </tr>`;
+            tbody.innerHTML += row;
+          });
+        }
+      } catch (err) {
+        console.error("Failed to fetch state from EOS API", err);
+      }
+    }
+    setInterval(fetchState, 1000);
+    fetchState();
+  </script>
+</body>
+
+</html>
