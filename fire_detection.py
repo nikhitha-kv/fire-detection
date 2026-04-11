@@ -1,7 +1,10 @@
 import cv2
+import datetime
+import time
 from config import AppConfig
 from validation import FireValidator
 from alert_system import AudioAlertManager
+from event_engine import GLOBAL_FIRE_STATES
 
 class FireDetector:
     def __init__(self, camera_id):
@@ -15,6 +18,7 @@ class FireDetector:
         Evaluates YOLO bounding boxes and applies strict Visual & Temporal filters.
         """
         frame_area = frame.shape[0] * frame.shape[1]
+        best_fire = None
         
         # 1. PROCESS PRIMARY YOLO FLAME LAYER
         for r in results:
@@ -81,6 +85,15 @@ class FireDetector:
                 
                 event_engine.process_event("FIRE", conf, payload, is_critical=True)
                 
+                if best_fire is None or conf > best_fire['confidence']:
+                    best_fire = {
+                        "event": "fire",
+                        "severity": severity_level,
+                        "location": self.camera_id,
+                        "confidence": float(round(conf, 2)),
+                        "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
+                    }
+                
                 # Rendering Output Frame
                 color = AppConfig.COLOR_DANGER
                 label = f"FIRE ({severity_level})"
@@ -89,5 +102,16 @@ class FireDetector:
                 (w, h), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
                 cv2.rectangle(frame, (x1, y1 - 25), (x1 + w, y1), color, -1)
                 cv2.putText(frame, label, (x1, y1 - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255,255,255), 2)
+                
+        if best_fire:
+            best_fire['_last_seen'] = time.time()
+            GLOBAL_FIRE_STATES[self.camera_id] = best_fire
+        else:
+            current_state = GLOBAL_FIRE_STATES.get(self.camera_id, {})
+            if current_state.get("event") == "fire":
+                if time.time() - current_state.get("_last_seen", 0) > 5.0:
+                    GLOBAL_FIRE_STATES[self.camera_id] = {"event": "none"}
+            else:
+                GLOBAL_FIRE_STATES[self.camera_id] = {"event": "none"}
                 
         return frame

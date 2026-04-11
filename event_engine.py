@@ -1,6 +1,8 @@
 import time
 import datetime
 import threading
+import json
+import urllib.request
 from config import AppConfig
 
 # Hub for JSON API Consumption
@@ -14,6 +16,7 @@ GLOBAL_STATS = {
     "anomalies": 0,
     "compliance_rate_pct": 100
 }
+GLOBAL_FIRE_STATES = {}
 STATE_LOCK = threading.Lock()
 
 class EnterpriseEventEngine:
@@ -76,3 +79,21 @@ class EnterpriseEventEngine:
                 
         # Console output for testing
         print(f"[{final_payload['severity']} | {event_type}] 📢 {payload.get('recommended_action')} Data:{payload}")
+        
+        # Dispatch to Webhook Agent if configured
+        if getattr(AppConfig, "AGENT_WEBHOOK_URL", None):
+            def send_webhook(data):
+                try:
+                    req = urllib.request.Request(
+                        AppConfig.AGENT_WEBHOOK_URL, 
+                        data=json.dumps(data).encode("utf-8"),
+                        headers={"Content-Type": "application/json"}
+                    )
+                    urllib.request.urlopen(req, timeout=3)
+                except Exception as e:
+                    print(f"[Webhook Error] Failed to send alert: {e}")
+            
+            threading.Thread(target=send_webhook, args=({
+                "event_type": event_type,
+                "payload": final_payload
+            },), daemon=True).start()
